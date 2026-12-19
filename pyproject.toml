@@ -1,0 +1,39 @@
+[tool.ruff]
+extend-exclude = ["tests", "alembic"]
+
+[tool.flake8]
+max-line-length = 79
+max-complexity = 10
+paths = ["./app"]
+exclude = [".venv", "venv", "env", "alembic", "tests"]
+ignore = [
+    "E265",
+    "F811",
+    "PT001",
+    "DJ05",
+    "D100",
+    "D101",
+    "D104",
+    "D105",
+    "W503",
+    "W504",
+    "W292",
+]
+per-file-ignores = [
+    "app/core/db.py:N805",
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+asyncio_mode = "auto"
+
+[[tool.mypy.overrides]]
+module = ["xlsxwriter", "xlsxwriter.*"]
+ignore_missing_imports = true
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "W", "UP", "B", "SIM"]
+
+[tool.ruff.lint.isort]
+force-sort-within-sections = true
+known-first-party = ["app"]
