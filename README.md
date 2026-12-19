@@ -1,10 +1,10 @@
-# QRKot — Charity Foundation API
+# QRKot — Charity Foundation & Yandex Disk Reports API
 
 ## About
 
-QRKot is an asynchronous REST API service for a cat charity foundation. The platform manages targeted fundraising projects, user accounts with JWT-based role permissions, and incoming donations with an automated **FIFO (First-In, First-Out)** investment distribution engine.
+QRKot is an asynchronous REST API service for a cat charity foundation. The platform manages targeted fundraising projects, user accounts with JWT-based role permissions, incoming donations with an automated **FIFO (First-In, First-Out)** investment distribution engine, and **automated Excel report generation** uploaded directly to **Yandex Disk**.
 
-Whenever a new charity project is created or a new donation arrives, unallocated funds are automatically distributed across open projects in chronological order within a single atomic database transaction.
+Whenever a new charity project is created or a new donation arrives, unallocated funds are automatically distributed across open projects in chronological order within a single atomic database transaction. Superusers can generate formatted `.xlsx` reports of closed projects ranked by fundraising speed and publish them via the Yandex Disk REST API.
 
 ### Key Features
 
@@ -12,6 +12,7 @@ Whenever a new charity project is created or a new donation arrives, unallocated
 * **Authentication & Role-Based Access:** JWT Bearer authentication via FastAPI Users (`/auth/jwt`, `/auth/register`, `/users` with user deletion disabled) and automatic first superuser creation on startup via `lifespan`.
 * **Donations Processing:** Authenticated donations linked to `user_id` with automatic balance tracking (`full_amount` vs `invested_amount`), reduced user responses on `POST /donation/` and `GET /donation/my`, and full donation details for superusers on `GET /donation/`.
 * **FIFO Investment Engine:** Automatically allocates available funds to the oldest open projects and closes entities once their target amount is reached.
+* **Yandex Disk Excel Reports (`POST /yandex/`):** Superuser-only endpoint that queries closed projects sorted by completion speed, builds a styled in-memory `.xlsx` workbook via `XlsxWriter`, uploads it to the `QRKot Reports` folder on Yandex Disk using an async `httpx` client, and returns the public download link.
 * **Interactive API Docs:** Built-in Swagger UI (`/docs`) and ReDoc (`/redoc`) specifications.
 
 ## Author of the project
@@ -22,13 +23,12 @@ Whenever a new charity project is created or a new donation arrives, unallocated
 
 ## Tech Stack & Architecture
 
-* **Backend:** Python 3.12, FastAPI, FastAPI Users (`fastapi-users[sqlalchemy]`), JWT Bearer auth, Uvicorn (ASGI).
+* **Backend:** Python 3.13, FastAPI, FastAPI Users (`fastapi-users[sqlalchemy]`), JWT Bearer auth, Uvicorn (ASGI).
 * **ORM & Migrations:** SQLAlchemy (AsyncIO), Alembic.
 * **Validation & Settings:** Pydantic v2, Pydantic Settings.
 * **Database:** SQLite (`aiosqlite` async driver).
-* **Code Quality & Testing:** Pytest (`pytest-asyncio`), Postman collection, Flake8, and Ruff adhering strictly to PEP 8 standards.
-
----
+* **Integrations & Reporting:** Async `httpx` client (Yandex Disk REST API), `XlsxWriter`, `pandas`.
+* **Code Quality & Testing:** Pytest (`pytest-asyncio`), Postman collection, Flake8 (`flake8-pyproject`), and Ruff adhering strictly to PEP 8 standards.
 
 ## How to Install & Run
 
@@ -37,14 +37,14 @@ Whenever a new charity project is created or a new donation arrives, unallocated
 #### Clone the repository
 
 ```bash
-git clone https://github.com/briliov/cat-charity-2
-cd cat-charity-2
+git clone git@github.com:briliov/QRkot-spreadsheets.git
+cd QRkot-spreadsheets
 ```
 
 #### Create and activate a virtual environment
 
 ```bash
-python3.12 -m venv .venv
+python3.13 -m venv .venv
 source .venv/bin/activate
 ```
 
@@ -57,15 +57,18 @@ pip install -r requirements.txt
 
 #### Configure environment variables
 
-Create a `.env` file in the root directory:
+Copy `.env.example` to `.env` in the root directory and fill in your credentials:
 
 ```env
-APP_TITLE=QRKot Cat Charity Foundation
-APP_DESCRIPTION=Service for supporting cats!
+APP_TITLE=QRKot Charity Fund
+APP_DESCRIPTION=Service for collecting donations for targeted cat projects
 DATABASE_URL=sqlite+aiosqlite:///./fastapi.db
-SECRET=change-me-to-a-random-secret
+SECRET=your_super_secret_key_here
 FIRST_SUPERUSER_EMAIL=admin@example.com
-FIRST_SUPERUSER_PASSWORD=change-me
+FIRST_SUPERUSER_PASSWORD=admin_password
+
+YANDEX_DISK_TOKEN=your_yandex_disk_oauth_token_here
+REPORT_FORMAT=%Y.%m.%d_%H-%M-%S
 ```
 
 #### Apply database migrations
