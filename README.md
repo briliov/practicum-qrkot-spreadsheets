@@ -19,7 +19,7 @@ Whenever a new charity project is created or a new donation arrives, unallocated
 
 * **Egor Briliov** | Backend Developer
 * **Telegram** | [@briliov](https://t.me/briliov)
-* **GitHub:** [nexordon](https://github.com/briliov)
+* **GitHub:** [briliov](https://github.com/briliov)
 
 ## Tech Stack & Architecture
 
