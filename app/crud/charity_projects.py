@@ -31,7 +31,7 @@ class CRUDCharityProject(CRUDInvestmentsBase[CharityProject]):
     ) -> list[CharityProject]:
         """Return closed projects sorted by completion speed."""
         closed_charity_projects = await session.execute(
-            select(self.model).where(self.model.fully_invested == True),
+            select(self.model).where(self.model.fully_invested.is_(True)),
         )
         return sorted(
             closed_charity_projects.scalars().all(),
