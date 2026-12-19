@@ -1,5 +1,4 @@
 [tool.ruff]
-extend = "~/.config/ruff/ruff.toml"
 extend-exclude = ["tests", "alembic"]
 
 [tool.flake8]
@@ -31,3 +30,10 @@ asyncio_mode = "auto"
 [[tool.mypy.overrides]]
 module = ["xlsxwriter", "xlsxwriter.*"]
 ignore_missing_imports = true
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "W", "UP", "B", "SIM"]
+
+[tool.ruff.lint.isort]
+force-sort-within-sections = true
+known-first-party = ["app"]
