@@ -9,11 +9,15 @@ import httpx
 
 from app.core.config import settings
 
+DEFAULT_REPORTS_FOLDER: str = 'QRKot Reports'
+YANDEX_DISK_BASE_URL: str = 'https://cloud-api.yandex.net/v1/disk'
+DEFAULT_REQUEST_TIMEOUT: float = 30.0
+
 
 class BaseAsyncHTTPClient:
     """Base asynchronous HTTP client managing httpx.AsyncClient lifecycle."""
 
-    def __init__(self, timeout: float = 30.0) -> None:
+    def __init__(self, timeout: float = DEFAULT_REQUEST_TIMEOUT) -> None:
         """Initialize client with request timeout."""
         self._timeout: float = timeout
         self._client: httpx.AsyncClient | None = None
@@ -47,17 +51,21 @@ class BaseAsyncHTTPClient:
 class YandexDiskClient(BaseAsyncHTTPClient):
     """Asynchronous client for interacting with Yandex Disk REST API."""
 
-    def __init__(self, token: str, timeout: float = 30.0) -> None:
+    def __init__(
+        self,
+        token: str,
+        timeout: float = DEFAULT_REQUEST_TIMEOUT,
+    ) -> None:
         """Initialize Yandex Disk client with OAuth token and timeout."""
         super().__init__(timeout=timeout)
         self.token: str = token
-        self.base_url = 'https://cloud-api.yandex.net/v1/disk'
+        self.base_url = YANDEX_DISK_BASE_URL
         self.headers: dict[str, str] = {'Authorization': f'OAuth {token}'}
 
     async def create_excel_file(
         self,
         title: str,
-        folder: str = 'Reports',
+        folder: str = DEFAULT_REPORTS_FOLDER,
     ) -> tuple[str, str]:
         """Create folder if missing and fetch a pre-signed upload URL."""
         await self._create_folder(folder)
@@ -132,7 +140,7 @@ class YandexDiskClient(BaseAsyncHTTPClient):
             )
             response.raise_for_status()
         except httpx.HTTPStatusError as exc:
-            if exc.response.status_code != 409:
+            if exc.response.status_code != status.HTTP_409_CONFLICT:
                 raise
 
 
