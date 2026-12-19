@@ -6,6 +6,7 @@ from app.api.endpoints import (
     charity_projects_router,
     donations_router,
     user_router,
+    yandex_api_router,
 )
 
 main_router = APIRouter()
@@ -21,3 +22,9 @@ main_router.include_router(
 )
 
 main_router.include_router(user_router)
+
+main_router.include_router(
+    yandex_api_router,
+    prefix='/yandex',
+    tags=['Yandex Disk'],
+)
