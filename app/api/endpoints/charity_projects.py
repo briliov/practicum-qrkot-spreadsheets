@@ -90,14 +90,14 @@ async def partially_update_charity_project(
 ) -> CharityProject:
     """Update an existing charity project by ID."""
     charity_project_db = await check_charity_project_exists(
-        charity_project_id=project_id, session=session
+        charity_project_id=project_id, session=session,
     )
 
     check_charity_project_is_closed(charity_project_db)
 
     if updated_charity_project_data.full_amount:
         check_charity_project_amount_not_less_invested(
-            updated_charity_project_data.full_amount, charity_project_db
+            updated_charity_project_data.full_amount, charity_project_db,
         )
 
     if updated_charity_project_data.name is not None:
@@ -110,7 +110,7 @@ async def partially_update_charity_project(
     updated_charity_project = await charity_project_crud.update(
         db_obj=charity_project_db,
         obj_in_data=updated_charity_project_data.model_dump(
-            exclude_unset=True
+            exclude_unset=True,
         ),
         session=session,
     )
@@ -143,14 +143,14 @@ async def remove_charity_project(
 ) -> CharityProject:
     """Delete an existing charity project by ID."""
     charity_project_db = await check_charity_project_exists(
-        charity_project_id=project_id, session=session
+        charity_project_id=project_id, session=session,
     )
 
     check_charity_project_is_closed(charity_project_db)
     check_charity_project_investments_exists(charity_project_db)
 
     deleted_charity_project = await charity_project_crud.remove(
-        db_obj=charity_project_db, session=session
+        db_obj=charity_project_db, session=session,
     )
 
     return deleted_charity_project

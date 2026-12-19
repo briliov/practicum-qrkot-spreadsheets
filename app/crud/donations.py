@@ -18,7 +18,7 @@ class CRUDDonation(CRUDInvestmentsBase[Donation]):
     ) -> list[Donation]:
         """Retrieve all donations created by the given user."""
         db_objs = await session.execute(
-            select(self.model).where(self.model.user_id == user.id)
+            select(self.model).where(self.model.user_id == user.id),
         )
         return list(db_objs.scalars().all())
 

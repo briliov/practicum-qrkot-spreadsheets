@@ -1,6 +1,7 @@
 """Core user authentication and management configuration."""
 
 from collections.abc import AsyncGenerator
+import logging
 from typing import Annotated
 
 from fastapi import Depends, Request
@@ -25,6 +26,7 @@ from app.models.user import User
 
 #  Transfer and strategy
 bearer_transport = BearerTransport(tokenUrl='auth/jwt/login')
+logger = logging.getLogger(__name__)
 
 
 def get_jwt_strategy() -> JWTStrategy:
@@ -51,11 +53,11 @@ class UserManager(IntegerIDMixin, BaseUserManager[User, int]):
         """Validate user password length and ensure it excludes email."""
         if len(password) < 3:
             raise InvalidPasswordException(
-                reason='Password must be at least 3 characters long'
+                reason='Password must be at least 3 characters long',
             )
         if user.email in password:
             raise InvalidPasswordException(
-                reason='Password must not contain your email'
+                reason='Password must not contain your email',
             )
 
     async def on_after_register(
@@ -64,7 +66,7 @@ class UserManager(IntegerIDMixin, BaseUserManager[User, int]):
         request: Request | None = None,
     ) -> None:
         """Perform post-registration actions for a newly created user."""
-        print(f'User {user.email} has been registered.')
+        logger.info('User %s has been registered.', user.email)
 
 
 async def get_user_db(

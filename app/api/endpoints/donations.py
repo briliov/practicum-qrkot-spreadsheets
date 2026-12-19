@@ -65,7 +65,7 @@ async def create_new_donation(
         session=session,
     )
     open_projects = await charity_project_crud.get_not_fully_invested_items(
-        session=session
+        session=session,
     )
     modified_entities = invest_funds(
         projects=open_projects,

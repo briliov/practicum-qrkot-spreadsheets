@@ -33,7 +33,7 @@ class CharityProject(InvestmentBase):
             raise ValueError(
                 f'Name length must be in range from '
                 f'{PROJECT_NAME_MIN_LENGTH} to {PROJECT_NAME_MAX_LENGTH} '
-                f'characters'
+                f'characters',
             )
 
         return cleaned
@@ -47,7 +47,7 @@ class CharityProject(InvestmentBase):
         if len(cleaned) < PROJECT_DESCRIPTION_MIN_LENGTH:
             raise ValueError(
                 f'Description must be at least '
-                f'{PROJECT_DESCRIPTION_MIN_LENGTH} characters long'
+                f'{PROJECT_DESCRIPTION_MIN_LENGTH} characters long',
             )
 
         return cleaned

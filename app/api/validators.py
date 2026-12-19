@@ -46,7 +46,7 @@ async def check_charity_project_name_duplicate(
     """Check if a charity project with the given name already exists."""
     charity_project_id = (
         await charity_project_crud.get_charity_project_id_by_name(
-            charity_project_new_name, session
+            charity_project_new_name, session,
         )
     )
     if (

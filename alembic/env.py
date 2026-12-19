@@ -52,6 +52,7 @@ def run_migrations_offline():
 
 
 def do_run_migrations(connection):
+    """Run migrations in offline mode."""
     context.configure(
         connection=connection,
         target_metadata=target_metadata,
@@ -75,7 +76,7 @@ async def run_migrations_online():
             prefix='sqlalchemy.',
             poolclass=pool.NullPool,
             future=True,
-        )
+        ),
     )
 
     async with connectable.connect() as connection:

@@ -39,7 +39,7 @@ engine = create_async_engine(settings.database_url)
 
 # Factory for creating asynchronous database sessions
 AsyncSessionLocal: async_sessionmaker[AsyncSession] = async_sessionmaker(
-    engine, expire_on_commit=False
+    engine, expire_on_commit=False,
 )
 
 

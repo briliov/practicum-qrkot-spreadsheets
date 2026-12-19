@@ -23,7 +23,7 @@ class CRUDBase[ModelType: CommonMixin]:
     ) -> ModelType | None:
         """Retrieve a single record from the database by its ID."""
         db_obj = await session.execute(
-            select(self.model).where(self.model.id == obj_id)
+            select(self.model).where(self.model.id == obj_id),
         )
         return db_obj.scalars().first()
 
@@ -71,19 +71,20 @@ class CRUDBase[ModelType: CommonMixin]:
 
 
 class CRUDInvestmentsBase[InvModelType: InvestmentBase](
-    CRUDBase[InvModelType]
+    CRUDBase[InvModelType],
 ):
     """Base CRUD class for models supporting investment operations."""
 
     model: type[InvModelType]
 
     async def get_not_fully_invested_items(
-        self, session: AsyncSession
+        self,
+        session: AsyncSession,
     ) -> list[InvModelType]:
         """Return all open objects ordered by creation date and ID."""
         db_objs = await session.execute(
             select(self.model)
             .where(self.model.fully_invested.is_(False))
-            .order_by(self.model.create_date, self.model.id)
+            .order_by(self.model.create_date, self.model.id),
         )
         return list(db_objs.scalars().all())
