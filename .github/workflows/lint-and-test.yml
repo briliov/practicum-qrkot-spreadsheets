@@ -1,0 +1,67 @@
+name: Lint & Test
+
+on:
+    push:
+        branches: [main, dev]
+    pull_request:
+        branches: [main, dev]
+
+permissions:
+    contents: read
+
+concurrency:
+    group: ${{ github.workflow }}-${{ github.ref }}
+    cancel-in-progress: true
+
+jobs:
+    lint:
+        name: Code Quality (Flake8 & Ruff)
+        runs-on: ubuntu-latest
+        steps:
+            - name: Check out repository
+              uses: actions/checkout@v4
+
+            - name: Set up Python 3.13
+              uses: actions/setup-python@v5
+              with:
+                  python-version: "3.13"
+                  cache: "pip"
+                  cache-dependency-path: requirements/linters.txt
+
+            - name: Install linter dependencies
+              run: |
+                  python -m pip install --upgrade pip
+                  pip install -r requirements/linters.txt
+
+            - name: Verify PEP 8 with Flake8 and Ruff
+              run: |
+                  flake8
+                  ruff check .
+
+    test:
+        name: Automated Tests (Pytest)
+        runs-on: ubuntu-latest
+        steps:
+            - name: Check out repository
+              uses: actions/checkout@v4
+
+            - name: Set up Python 3.13
+              uses: actions/setup-python@v5
+              with:
+                  python-version: "3.13"
+                  cache: "pip"
+                  cache-dependency-path: |
+                      requirements/base.txt
+                      requirements/tests.txt
+
+            - name: Install project and test dependencies
+              run: |
+                  python -m pip install --upgrade pip
+                  pip install -r requirements/base.txt
+                  pip install -r requirements/tests.txt
+
+            - name: Run unit and integration tests
+              env:
+                  DATABASE_URL: sqlite+aiosqlite:///./test.db
+                  SECRET: test_secret_key
+              run: python -m pytest
