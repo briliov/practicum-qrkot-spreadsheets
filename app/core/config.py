@@ -19,7 +19,10 @@ class Settings(BaseSettings):
     yandex_disk_token: str | None = None
     report_format: str = '%Y/%m/%d %H:%M:%S'
 
-    model_config = SettingsConfigDict(env_file='.env', extra='ignore')
+    model_config = SettingsConfigDict(
+        env_file='.env',
+        extra='ignore',
+    )
 
     @field_validator('yandex_disk_token')
     @classmethod

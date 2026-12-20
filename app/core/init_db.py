@@ -4,6 +4,7 @@ import contextlib
 
 from fastapi_users.exceptions import UserAlreadyExists
 from pydantic import EmailStr
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import settings
 from app.core.db import get_async_session
@@ -19,12 +20,18 @@ async def create_user(
     email: EmailStr,
     password: str,
     is_superuser: bool = False,
+    session: AsyncSession | None = None,
 ) -> None:
-    """Create a new user in the database if they do not exist yet."""
+    """Create a new user in the database if they do not exist."""
+    session_cm = (
+        contextlib.nullcontext(session)
+        if session is not None
+        else get_async_session_context()
+    )
     try:
         async with (
-            get_async_session_context() as session,
-            get_user_db_context(session) as user_db,
+            session_cm as active_session,
+            get_user_db_context(active_session) as user_db,
             get_user_manager_context(user_db) as user_manager,
         ):
             await user_manager.create(
@@ -38,7 +45,9 @@ async def create_user(
         pass
 
 
-async def create_first_superuser() -> None:
+async def create_first_superuser(
+    session: AsyncSession | None = None,
+) -> None:
     """Create the initial superuser using credentials from settings."""
     if (
         settings.first_superuser_email is not None
@@ -48,4 +57,5 @@ async def create_first_superuser() -> None:
             email=settings.first_superuser_email,
             password=settings.first_superuser_password,
             is_superuser=True,
+            session=session,
         )
