@@ -111,4 +111,4 @@ ruff check .
 
 ### API Functional Testing
 
-Import the ready-to-use collection [`QRKot-1.postman_collection.json`](./postman_collection/QRKot-1.postman_collection.json) into **Postman** to run end-to-end endpoint checks. Detailed setup and execution instructions are available in the [Postman Collection Guide](./postman_collection/README.md).
+Import the ready-to-use collection [`QRKot.postman_collection.json`](./postman_collection/QRKot.postman_collection.json) into **Postman** to run end-to-end endpoint checks. Detailed setup and execution instructions are available in the [Postman Collection Guide](./postman_collection/README.md).
