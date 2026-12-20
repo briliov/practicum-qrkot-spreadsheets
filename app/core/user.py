@@ -18,11 +18,10 @@ from fastapi_users.authentication import (
     JWTStrategy,
 )
 from fastapi_users_db_sqlalchemy import SQLAlchemyUserDatabase
-from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import settings
 from app.core.constants import MIN_PASSWORD_LENGTH
-from app.core.db import get_async_session
+from app.core.db import SessionDep
 from app.models.user import User
 
 #  Transfer and strategy
@@ -77,7 +76,7 @@ class UserManager(IntegerIDMixin, BaseUserManager[User, int]):
 
 
 async def get_user_db(
-    session: Annotated[AsyncSession, Depends(get_async_session)],
+    session: SessionDep,
 ) -> AsyncGenerator[SQLAlchemyUserDatabase, None]:
     """Yield an asynchronous SQLAlchemy user database adapter."""
     yield SQLAlchemyUserDatabase(session, User)

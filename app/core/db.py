@@ -1,7 +1,9 @@
 """Database connection, Base class, and async engine setup."""
 
 from collections.abc import AsyncGenerator
+from typing import Annotated
 
+from fastapi import Depends
 from sqlalchemy import Integer
 from sqlalchemy.ext.asyncio import (
     AsyncSession,
@@ -39,7 +41,8 @@ engine = create_async_engine(settings.database_url)
 
 # Factory for creating asynchronous database sessions
 AsyncSessionLocal: async_sessionmaker[AsyncSession] = async_sessionmaker(
-    engine, expire_on_commit=False,
+    engine,
+    expire_on_commit=False,
 )
 
 
@@ -47,3 +50,6 @@ async def get_async_session() -> AsyncGenerator[AsyncSession, None]:
     """Yield an asynchronous database session for a request."""
     async with AsyncSessionLocal() as async_session:
         yield async_session
+
+
+SessionDep = Annotated[AsyncSession, Depends(get_async_session)]
