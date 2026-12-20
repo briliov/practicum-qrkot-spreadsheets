@@ -18,10 +18,10 @@ from fastapi_users.authentication import (
     JWTStrategy,
 )
 from fastapi_users_db_sqlalchemy import SQLAlchemyUserDatabase
-from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import settings
-from app.core.db import get_async_session
+from app.core.constants import MIN_PASSWORD_LENGTH
+from app.core.db import SessionDep
 from app.models.user import User
 
 #  Transfer and strategy
@@ -31,7 +31,10 @@ logger = logging.getLogger(__name__)
 
 def get_jwt_strategy() -> JWTStrategy:
     """Return a JWT strategy instance configured with secret and lifetime."""
-    return JWTStrategy(secret=settings.secret, lifetime_seconds=3600)
+    return JWTStrategy(
+        secret=settings.secret,
+        lifetime_seconds=settings.jwt_lifetime_seconds,
+    )
 
 
 auth_backend = AuthenticationBackend(
@@ -51,9 +54,12 @@ class UserManager(IntegerIDMixin, BaseUserManager[User, int]):
         user: schemas.BaseUserCreate | User,
     ) -> None:
         """Validate user password length and ensure it excludes email."""
-        if len(password) < 3:
+        if len(password) < MIN_PASSWORD_LENGTH:
             raise InvalidPasswordException(
-                reason='Password must be at least 3 characters long',
+                reason=(
+                    f'Password should be at least '
+                    f'{MIN_PASSWORD_LENGTH} characters'
+                ),
             )
         if user.email in password:
             raise InvalidPasswordException(
@@ -70,7 +76,7 @@ class UserManager(IntegerIDMixin, BaseUserManager[User, int]):
 
 
 async def get_user_db(
-    session: Annotated[AsyncSession, Depends(get_async_session)],
+    session: SessionDep,
 ) -> AsyncGenerator[SQLAlchemyUserDatabase, None]:
     """Yield an asynchronous SQLAlchemy user database adapter."""
     yield SQLAlchemyUserDatabase(session, User)

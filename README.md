@@ -52,7 +52,7 @@ source .venv/bin/activate
 
 ```bash
 pip install --upgrade pip
-pip install -r requirements.txt
+pip install -r requirements/base.txt
 ```
 
 #### Configure environment variables
@@ -94,21 +94,23 @@ Once running, the API and interactive documentation are available at:
 
 ### Automated Test Suite
 
-Run unit and integration tests using Pytest:
+Install test dependencies and run unit and integration tests using Pytest:
 
 ```bash
+pip install -r requirements/tests.txt
 pytest
 ```
 
 ### Linter Check
 
-Verify PEP 8 compliance with Flake8 and Ruff:
+Install the linters and verify PEP 8 compliance with Flake8 and Ruff:
 
 ```bash
+pip install -r requirements/linters.txt
 flake8
 ruff check .
 ```
 
 ### API Functional Testing
 
-Import the ready-to-use collection [`QRKot-1.postman_collection.json`](./postman_collection/QRKot-1.postman_collection.json) into **Postman** to run end-to-end endpoint checks. Detailed setup and execution instructions are available in the [Postman Collection Guide](./postman_collection/README.md).
+Import the ready-to-use collection [`QRKot.postman_collection.json`](./postman_collection/QRKot.postman_collection.json) into **Postman** to run end-to-end endpoint checks. Detailed setup and execution instructions are available in the [Postman Collection Guide](./postman_collection/README.md).
