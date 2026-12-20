@@ -126,10 +126,7 @@ class YandexDiskClient(BaseAsyncHTTPClient):
         public_url: object = data.get('public_url')
 
         if not isinstance(public_url, str) or not public_url:
-            raise HTTPException(
-                status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-                detail='Public URL was not returned by Yandex Disk.',
-            )
+            raise ValueError('Public URL was not returned by Yandex Disk.')
 
         return public_url
 
