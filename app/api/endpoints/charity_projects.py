@@ -2,7 +2,6 @@
 
 from fastapi import APIRouter, Depends
 
-from app.api.dependencies import SessionDep
 from app.api.validators import (
     check_charity_project_amount_not_less_invested,
     check_charity_project_exists,
@@ -10,6 +9,7 @@ from app.api.validators import (
     check_charity_project_is_closed,
     check_charity_project_name_duplicate,
 )
+from app.core.db import SessionDep
 from app.core.user import current_superuser
 from app.crud import charity_project_crud, donation_crud
 from app.models import CharityProject
@@ -90,14 +90,16 @@ async def partially_update_charity_project(
 ) -> CharityProject:
     """Update an existing charity project by ID."""
     charity_project_db = await check_charity_project_exists(
-        charity_project_id=project_id, session=session,
+        charity_project_id=project_id,
+        session=session,
     )
 
     check_charity_project_is_closed(charity_project_db)
 
     if updated_charity_project_data.full_amount:
         check_charity_project_amount_not_less_invested(
-            updated_charity_project_data.full_amount, charity_project_db,
+            updated_charity_project_data.full_amount,
+            charity_project_db,
         )
 
     if updated_charity_project_data.name is not None:
@@ -143,14 +145,16 @@ async def remove_charity_project(
 ) -> CharityProject:
     """Delete an existing charity project by ID."""
     charity_project_db = await check_charity_project_exists(
-        charity_project_id=project_id, session=session,
+        charity_project_id=project_id,
+        session=session,
     )
 
     check_charity_project_is_closed(charity_project_db)
     check_charity_project_investments_exists(charity_project_db)
 
     deleted_charity_project = await charity_project_crud.remove(
-        db_obj=charity_project_db, session=session,
+        db_obj=charity_project_db,
+        session=session,
     )
-
+    await session.commit()
     return deleted_charity_project
