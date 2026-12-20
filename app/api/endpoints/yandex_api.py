@@ -2,7 +2,7 @@
 
 from fastapi import APIRouter, Depends, HTTPException, status
 
-from app.api.dependencies import SessionDep
+from app.core.db import SessionDep
 from app.core.user import current_superuser
 from app.core.yandex_client import YandexDiskClientDep
 from app.crud import charity_project_crud
@@ -17,10 +17,10 @@ router: APIRouter = APIRouter()
     dependencies=[Depends(current_superuser)],
     summary='Создать Excel-отчёт на Яндекс Диске',
     description=(
-        'Создаёт Excel-файл c отчётом по бронированиям переговорок. '
-        'Файл сохраняется на Яндекс Диске в папке "Reports" '
-        'и становится доступен по публичной ссылке.\n\n'
-        'Требуются права суперпользователя.'
+        'Создаёт Excel-отчёт о закрытых благотворительных проектах фонда, '
+        'отсортированных по длительности сбора средств (от самых быстрых '
+        'к самым долгим), загружает файл в папку QRKot Reports на '
+        'Яндекс.Диске и возвращает публичную ссылку на него.'
     ),
 )
 async def get_report(
