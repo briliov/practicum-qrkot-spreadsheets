@@ -146,7 +146,7 @@ class YandexDiskClient(BaseAsyncHTTPClient):
 
 async def get_yandex_client() -> AsyncGenerator[YandexDiskClient]:
     """Provide an initialized YandexDiskClient dependency."""
-    if settings.yandex_disk_token is None:
+    if not settings.yandex_disk_token:
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
             detail=(
