@@ -1,11 +1,16 @@
 """Abstract base model with common investment fields."""
 
-from datetime import datetime
+from datetime import UTC, datetime
 
 from sqlalchemy import Boolean, CheckConstraint, DateTime, Integer
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.core.db import Base, CommonMixin
+
+
+def utc_now() -> datetime:
+    """Return current naive UTC datetime."""
+    return datetime.now(UTC).replace(tzinfo=None)
 
 
 class InvestmentBase(CommonMixin, Base):
@@ -28,6 +33,6 @@ class InvestmentBase(CommonMixin, Base):
     fully_invested: Mapped[bool] = mapped_column(Boolean, default=False)
     create_date: Mapped[datetime] = mapped_column(
         DateTime,
-        default=datetime.now,
+        default=utc_now,
     )
     close_date: Mapped[datetime | None] = mapped_column(DateTime)
