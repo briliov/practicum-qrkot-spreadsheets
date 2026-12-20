@@ -14,6 +14,8 @@ class Settings(BaseSettings):
     first_superuser_email: EmailStr | None = None
     first_superuser_password: str | None = None
 
+    jwt_lifetime_seconds: int = Field(3600, gt=0)
+
     yandex_disk_token: str | None = None
     report_format: str = '%Y/%m/%d %H:%M:%S'
 
