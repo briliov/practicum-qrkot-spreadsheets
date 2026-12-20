@@ -9,7 +9,7 @@ from app.core.exceptions import ReportError
 from app.core.user import current_superuser
 from app.core.yandex_client import YandexDiskClientDep
 from app.crud import charity_project_crud
-from app.services.yandex_disk import create_simple_report
+from app.services.yandex_api import create_simple_report
 
 router: APIRouter = APIRouter()
 logger = logging.getLogger(__name__)

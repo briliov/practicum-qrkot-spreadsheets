@@ -4,7 +4,6 @@ from collections.abc import AsyncGenerator
 import logging
 from types import TracebackType
 from typing import Annotated, Self
-from uuid import uuid4
 
 from fastapi import Depends, HTTPException, status
 import httpx
@@ -72,13 +71,16 @@ class YandexDiskClient(BaseAsyncHTTPClient):
 
     async def upload_report(
         self,
-        title: str,
+        filename: str,
         content: bytes,
         folder: str = DEFAULT_REPORTS_FOLDER,
     ) -> str:
         """Create report file on Yandex Disk, upload content, and publish."""
         try:
-            upload_url, file_path = await self.create_excel_file(title, folder)
+            upload_url, file_path = await self.create_excel_file(
+                filename,
+                folder,
+            )
             await self.upload_file(upload_url, content)
             return await self.publish_file(file_path)
         except httpx.HTTPStatusError as exc:
@@ -100,15 +102,13 @@ class YandexDiskClient(BaseAsyncHTTPClient):
 
     async def create_excel_file(
         self,
-        title: str,
+        filename: str,
         folder: str = DEFAULT_REPORTS_FOLDER,
     ) -> tuple[str, str]:
         """Create folder if missing and fetch a pre-signed upload URL."""
         await self._create_folder(folder)
 
-        safe_title = title.replace('/', '-')
-        unique_suffix = uuid4().hex[:8]
-        file_path = f'app:/{folder}/{safe_title}_{unique_suffix}.xlsx'
+        file_path = f'app:/{folder}/{filename}'
         response: httpx.Response = await self.client.get(
             f'{self.base_url}/resources/upload',
             headers=self.headers,
