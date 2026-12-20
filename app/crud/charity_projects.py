@@ -1,8 +1,6 @@
 """CRUD operations for the Charity Projects model."""
 
-from datetime import timedelta
-
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.crud.base import CRUDInvestmentsBase
@@ -31,16 +29,17 @@ class CRUDCharityProject(CRUDInvestmentsBase[CharityProject]):
     ) -> list[CharityProject]:
         """Return closed projects sorted by completion speed."""
         closed_charity_projects = await session.execute(
-            select(self.model).where(self.model.fully_invested.is_(True)),
-        )
-        return sorted(
-            closed_charity_projects.scalars().all(),
-            key=lambda project: (
-                project.close_date - project.create_date
-                if project.close_date
-                else timedelta.max
+            select(self.model)
+            .where(
+                self.model.fully_invested.is_(True),
+                self.model.close_date.is_not(None),
+            )
+            .order_by(
+                func.julianday(self.model.close_date)
+                - func.julianday(self.model.create_date),
             ),
         )
+        return list(closed_charity_projects.scalars().all())
 
 
 charity_project_crud: CRUDCharityProject = CRUDCharityProject(CharityProject)
