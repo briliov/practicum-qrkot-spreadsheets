@@ -10,7 +10,7 @@ class Settings(BaseSettings):
     app_title: str = 'Благотворительный фонд'
     app_description: str = 'Сервис для поддержки'
     database_url: str = 'sqlite+aiosqlite:///./fastapi.db'
-    secret: str = Field('SECRET', min_length=1)
+    secret: str = Field(..., min_length=1)
     first_superuser_email: EmailStr | None = None
     first_superuser_password: str | None = None
 
