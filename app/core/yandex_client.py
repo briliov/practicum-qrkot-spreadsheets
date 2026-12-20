@@ -3,6 +3,7 @@
 from collections.abc import AsyncGenerator
 from types import TracebackType
 from typing import Annotated, Self
+from uuid import uuid4
 
 from fastapi import Depends, HTTPException, status
 import httpx
@@ -71,12 +72,14 @@ class YandexDiskClient(BaseAsyncHTTPClient):
         await self._create_folder(folder)
 
         safe_title = title.replace('/', '-')
-        file_path: str = f'app:/{folder}/{safe_title}.xlsx'
+        unique_suffix = uuid4().hex[:8]
+        file_path = f'app:/{folder}/{safe_title}_{unique_suffix}.xlsx'
         response: httpx.Response = await self.client.get(
             f'{self.base_url}/resources/upload',
             headers=self.headers,
-            params={'path': file_path, 'overwrite': 'true'},
+            params={'path': file_path, 'overwrite': 'false'},
         )
+
         response.raise_for_status()
 
         data: dict[str, object] = response.json()
