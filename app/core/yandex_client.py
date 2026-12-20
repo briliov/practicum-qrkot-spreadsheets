@@ -36,7 +36,10 @@ class BaseAsyncHTTPClient:
     ) -> None:
         """Close the asynchronous HTTP client session."""
         if self._client is not None:
-            await self._client.aclose()
+            try:
+                await self._client.aclose()
+            finally:
+                self._client = None
 
     @property
     def client(self) -> httpx.AsyncClient:
