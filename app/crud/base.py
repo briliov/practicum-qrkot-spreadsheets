@@ -66,7 +66,7 @@ class CRUDBase[ModelType: CommonMixin]:
     ) -> ModelType:
         """Delete a record from the database and return the removed object."""
         await session.delete(db_obj)
-        await session.commit()
+        await session.flush()
         return db_obj
 
 

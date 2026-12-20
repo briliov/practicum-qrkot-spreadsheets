@@ -7,8 +7,8 @@ from pydantic import BaseModel, ConfigDict, PositiveInt
 from app.schemas.base import InvestmentDBMixin
 
 
-class DonationBase(BaseModel):
-    """Base schema for a donations with common optional fields."""
+class DonationCreate(BaseModel):
+    """Schema for validating incoming data when creating a Donation."""
 
     full_amount: PositiveInt
     comment: str | None = None
@@ -16,11 +16,7 @@ class DonationBase(BaseModel):
     model_config = ConfigDict(extra='forbid')
 
 
-class DonationCreate(DonationBase):
-    """Schema for validating incoming data when creating a Donation."""
-
-
-class DonationDB(DonationBase):
+class DonationDB(DonationCreate):
     """Schema for returning short Donation data from the database."""
 
     id: int
@@ -29,7 +25,7 @@ class DonationDB(DonationBase):
     model_config = ConfigDict(extra='forbid', from_attributes=True)
 
 
-class DonationFullInfoDB(DonationBase, InvestmentDBMixin):
+class DonationFullInfoDB(DonationCreate, InvestmentDBMixin):
     """Schema for serializing full Donation data from the database."""
 
     user_id: int | None = None
