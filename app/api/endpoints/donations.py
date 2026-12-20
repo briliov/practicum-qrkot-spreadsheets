@@ -2,7 +2,8 @@
 
 from fastapi import APIRouter, Depends
 
-from app.api.dependencies import CurrentUser, SessionDep
+from app.api.dependencies import CurrentUser
+from app.core.db import SessionDep
 from app.core.user import current_superuser
 from app.crud import charity_project_crud, donation_crud
 from app.models.donation import Donation
@@ -68,8 +69,8 @@ async def create_new_donation(
         session=session,
     )
     modified_entities = invest_funds(
-        projects=open_projects,
-        donations=[new_donation],
+        target=new_donation,
+        sources=open_projects,
     )
     session.add_all(modified_entities)
     await session.commit()

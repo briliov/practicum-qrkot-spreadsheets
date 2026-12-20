@@ -62,8 +62,8 @@ async def create_new_charity_project(
         session=session,
     )
     modified_entities = invest_funds(
-        projects=[new_charity_project],
-        donations=open_donations,
+        target=new_charity_project,
+        sources=open_donations,
     )
     session.add_all(modified_entities)
     await session.commit()
