@@ -1,5 +1,9 @@
 # QRKot — Charity Foundation & Yandex Disk Reports API
 
+<!-- TECH_STACK:START layout="inline" -->
+<!-- TECH_STACK:END -->
+
+
 ## About
 
 QRKot is an asynchronous REST API service for a cat charity foundation. The platform manages targeted fundraising projects, user accounts with JWT-based role permissions, incoming donations with an automated **FIFO (First-In, First-Out)** investment distribution engine, and **automated Excel report generation** uploaded directly to **Yandex Disk**.
